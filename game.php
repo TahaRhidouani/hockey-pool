@@ -1,11 +1,12 @@
 <?php
         $year = '2020';
-        session_start();
-        $game_id = filter_var($_SESSION['game_id'], FILTER_SANITIZE_STRING);
+        require __DIR__ . '/bootstrap.php';
+        $game_id = filter_var($_SESSION['game_id'] ?? '', FILTER_SANITIZE_STRING);
+        $game_file = game_file($game_id);
 
         if(isSet($_POST['status']) && $_POST['status'] == 'loading'){
-            if (file_exists('game_list/'.$game_id.'.json')) {
-                $game_data = file_get_contents('game_list/'.$game_id.'.json');
+            if ($game_file !== null && file_exists($game_file)) {
+                $game_data = file_get_contents($game_file);
                 $jsonIterator = new RecursiveIteratorIterator(
                     new RecursiveArrayIterator(json_decode($game_data, TRUE)),
                     RecursiveIteratorIterator::SELF_FIRST);
@@ -20,27 +21,32 @@
                 echo "Invalid Game";
             }
         } elseif (isSet($_POST['status']) && $_POST['status'] == 'save'){
-            $Users = $_POST['names'];
-            $Players = $_POST['players_save'];
+            if ($game_file === null || !file_exists($game_file)) {
+                echo "Invalid Game";
+                exit;
+            }
+            $Users = clean_name($_POST['names'] ?? []);
+            $Players = isset($_POST['players_save']) ? clean_name($_POST['players_save']) : null;
             $indexname = array('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k' ,'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z');
             $player_list = array();
+            $player_amount = min((int) ($_POST['player_amount'] ?? 0), count($indexname));
 
             if (is_null($Players)){
-                for ($i=0; $i < $_POST['player_amount']; $i++) { 
+                for ($i=0; $i < $player_amount; $i++) {
                     $User = array(
-                        $Users[$i] => array()
+                        ($Users[$i] ?? '') => array()
                     );
                     $player_list[$indexname[$i]] = $User;
                 }
             } else {
-                for ($i=0; $i < $_POST['player_amount']; $i++) { 
+                for ($i=0; $i < $player_amount; $i++) {
                     $User = array(
-                        $Users[$i] => $Players[$i]
+                        ($Users[$i] ?? '') => ($Players[$i] ?? array())
                     );
                     $player_list[$indexname[$i]] = $User;
                 }
             }
-            $game_data = fopen('game_list/'.$game_id.'.json', 'w');
+            $game_data = fopen($game_file, 'w');
             fwrite($game_data, json_encode($player_list, JSON_FORCE_OBJECT));
             fclose($game_data);
             echo "created";
