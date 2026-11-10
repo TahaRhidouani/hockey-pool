@@ -1,5 +1,9 @@
 <?php
-        $year = '2020';
+        // Current NHL season in Eastern time. A season starts in October and is named after that year, so
+        // from July on it is this year's season, before July the previous one (rotowire 2025 = NHL 20252026).
+        $season_date = new DateTime('now', new DateTimeZone('America/New_York'));
+        $year = (int) $season_date->format('Y') - ((int) $season_date->format('n') < 7 ? 1 : 0);
+        $season_id = $year . ($year + 1);
         require __DIR__ . '/bootstrap.php';
         $game_id = filter_var($_SESSION['game_id'] ?? '', FILTER_SANITIZE_STRING);
         $game_file = game_file($game_id);
@@ -82,12 +86,8 @@
                     } elseif ($key == "otl"){
                         $OTLList .= $value.",";
                     } elseif ($key == "team"){
-                        $team = preg_replace('/[^A-Z ]/', '', $value);
-                        if (strlen($team) == 7){
-                            $TeamList .= substr($team, 1, 3).",";
-                        } else {
-                            $TeamList .= substr($team, 1, 2).",";
-                        }
+                        // Rotowire sends the team as a link whose text is the NHL code (e.g. TBL).
+                        $TeamList .= trim(strip_tags($value)).",";
                     } elseif ($key == "position"){
                         $PositionList .= $value.",";
                     } elseif ($key == "gp"){
@@ -97,8 +97,8 @@
             }
             echo $PlayerList.'*'.$PointsList.'*'.$GoalsList.'*'.$AssistList.'*'.$WinsList.'*'.$SOList.'*'.$OTLList.'*'.$TeamList.'*'.$PositionList.'*'.$GPList;
         } elseif (isSet($_POST['status']) && $_POST['status'] == 'LeagueLeaders'){
-            $player_league_leaders = new RecursiveIteratorIterator(new RecursiveArrayIterator(json_decode(fetch_cached('https://api.nhle.com/stats/rest/en/skater/summary?isAggregate=false&isGame=false&sort=%5B%7B%22property%22:%22points%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22goals%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22assists%22,%22direction%22:%22DESC%22%7D%5D&start=0&limit=100&factCayenneExp=gamesPlayed%3E=1&cayenneExp=gameTypeId=2%20and%20seasonId%3C=20192020%20and%20seasonId%3E=20192020'), true)),RecursiveIteratorIterator::SELF_FIRST);
-            $goalie_league_leaders = new RecursiveIteratorIterator(new RecursiveArrayIterator(json_decode(fetch_cached('https://api.nhle.com/stats/rest/en/goalie/summary?isAggregate=false&isGame=false&sort=%5B%7B%22property%22:%22wins%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22goals%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22assists%22,%22direction%22:%22DESC%22%7D%5D&start=0&limit=100&factCayenneExp=gamesPlayed%3E=1&cayenneExp=gameTypeId=2%20and%20seasonId%3C=20192020%20and%20seasonId%3E=20192020'), true)),RecursiveIteratorIterator::SELF_FIRST);
+            $player_league_leaders = new RecursiveIteratorIterator(new RecursiveArrayIterator(json_decode(fetch_cached('https://api.nhle.com/stats/rest/en/skater/summary?isAggregate=false&isGame=false&sort=%5B%7B%22property%22:%22points%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22goals%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22assists%22,%22direction%22:%22DESC%22%7D%5D&start=0&limit=100&factCayenneExp=gamesPlayed%3E=1&cayenneExp=gameTypeId=2%20and%20seasonId%3C='.$season_id.'%20and%20seasonId%3E='.$season_id), true)),RecursiveIteratorIterator::SELF_FIRST);
+            $goalie_league_leaders = new RecursiveIteratorIterator(new RecursiveArrayIterator(json_decode(fetch_cached('https://api.nhle.com/stats/rest/en/goalie/summary?isAggregate=false&isGame=false&sort=%5B%7B%22property%22:%22wins%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22goals%22,%22direction%22:%22DESC%22%7D,%7B%22property%22:%22assists%22,%22direction%22:%22DESC%22%7D%5D&start=0&limit=100&factCayenneExp=gamesPlayed%3E=1&cayenneExp=gameTypeId=2%20and%20seasonId%3C='.$season_id.'%20and%20seasonId%3E='.$season_id), true)),RecursiveIteratorIterator::SELF_FIRST);
 
             foreach($player_league_leaders as $row)
             {

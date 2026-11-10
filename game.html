@@ -51,7 +51,6 @@
 
     <script type="text/javascript">
 
-        GetAllData();
         $('#btnDelPlayer').prop('disabled', true);
 
         Player_List = [];
@@ -281,7 +280,7 @@
                     } else {
                         input_element.siblings(".dotstatus").attr("src", "assets/reddot.png");
                     }
-                    input_element.siblings(".team_pic").attr("src", "https://content.rotowire.com/images/teamlogo/hockey/100" + Player_Team + ".png");
+                    input_element.siblings(".team_pic").attr("src", "https://assets.nhle.com/logos/nhl/svg/" + Player_Team + "_dark.svg");
                     input_element.siblings(".pos").text(Player_Position).append('<span class="tooltiptext">Position</span>');
                     input_element.siblings(".goal").text(Player_Goals).append('<span class="tooltiptext">Goals</span>');
                     input_element.siblings(".assist").text(Player_Assists).append('<span class="tooltiptext">Assists</span>');
@@ -297,7 +296,7 @@
                     } else {
                         input_element.siblings(".dotstatus").attr("src", "assets/reddot.png");
                     }
-                    input_element.siblings(".team_pic").attr("src", "https://content.rotowire.com/images/teamlogo/hockey/100" + Player_Team + ".png");
+                    input_element.siblings(".team_pic").attr("src", "https://assets.nhle.com/logos/nhl/svg/" + Player_Team + "_dark.svg");
                     input_element.siblings(".pos").text(Player_Position).append('<span class="tooltiptext">Position</span>');
                     input_element.siblings(".goal").text(Player_Goals).append('<span class="tooltiptext">Goals</span>');
                     input_element.siblings(".assist").text(Player_Assists).append('<span class="tooltiptext">Assists</span>');
@@ -890,7 +889,7 @@
                     var Player_GM = parseInt(Team_GP) - parseInt(Player_GP)
 
                     if ((MinPts <= TopPlayerPts[i]) && (Player_GP >= Player_GM)) {
-                        $("#top_unpicked").append('<tr class="tablerow"><th class="tablerow" style="height: 35px;"><p class="top_unpicked_num">' + (i + 1) + '.</p><img class="team_pic" src="https://content.rotowire.com/images/teamlogo/hockey/100' + Player_Team + '.png" style="height: 22px; width: 22px;"><p class="top_unpicked_name">' + TopPlayerNames[i] + '</p><p class="top_unpicked_num">' + Player_Position + '</p><p class="top_unpicked_num">' + Player_Goals + '</p><p class="top_unpicked_num">' + Player_Assists + '</p><p class="top_unpicked_num">' + TopPlayerPts[i] + '</p><p class="top_unpicked_num">' + Player_GP + '</p></th></tr>')
+                        $("#top_unpicked").append('<tr class="tablerow"><th class="tablerow" style="height: 35px;"><p class="top_unpicked_num">' + (i + 1) + '.</p><img class="team_pic" src="https://assets.nhle.com/logos/nhl/svg/' + Player_Team + '_dark.svg" style="height: 22px; width: 22px;"><p class="top_unpicked_name">' + TopPlayerNames[i] + '</p><p class="top_unpicked_num">' + Player_Position + '</p><p class="top_unpicked_num">' + Player_Goals + '</p><p class="top_unpicked_num">' + Player_Assists + '</p><p class="top_unpicked_num">' + TopPlayerPts[i] + '</p><p class="top_unpicked_num">' + Player_GP + '</p></th></tr>')
                     }
                 }
             }

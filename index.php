@@ -8,15 +8,19 @@
             echo "true";
         }
     } elseif(isSet($_POST['status']) && $_POST['status'] == 'create_confirmed'){
-        $Players = clean_name($_POST['players'] ?? []);
+        // index.html sends an empty first entry (it reads a #player_0 input that does not exist), so keep
+        // every non-empty name rather than skipping a fixed position. Saved games use the same format.
+        $Players = array_values(array_filter((array) clean_name($_POST['players'] ?? []), function ($name) {
+            return is_string($name) && $name !== '';
+        }));
         $player_list = array();
         $indexname = array('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k' ,'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z');
-        $player_amount = min((int) ($_POST['player_amount'] ?? 0), count($indexname) + 1);
-        for ($i=1; $i < $player_amount; $i++) {
+        $player_amount = min(count($Players), count($indexname));
+        for ($i=0; $i < $player_amount; $i++) {
             $User = array(
-                ($Players[$i] ?? '') => array()
+                $Players[$i] => array()
             );
-            $player_list[$indexname[$i-1]] = $User;
+            $player_list[$indexname[$i]] = $User;
         }
         $game_id = filter_var($_POST['game_id_create'], FILTER_SANITIZE_STRING);
         $game_file = game_file($game_id);
