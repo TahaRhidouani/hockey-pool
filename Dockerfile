@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1.13.5-php8.3-bookworm
+FROM dunglas/frankenphp:1.14.0-php8.3-bookworm
 
 ENV SERVER_NAME=:8080 \
     XDG_CONFIG_HOME=/tmp/caddy \
